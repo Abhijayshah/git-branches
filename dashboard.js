@@ -665,8 +665,32 @@ function timeAgoStr(date) {
     return `${Math.floor(diff/86400)}d ago`;
 }
 
+// ── Theme Management ──────────────────────────────────────────────────────────
+function initTheme() {
+    const params = new URLSearchParams(window.location.search);
+    const urlTheme = params.get('theme');
+    const savedTheme = localStorage.getItem('git-dashboard-theme');
+    const initialTheme = (urlTheme === 'light' || urlTheme === 'dark')
+        ? urlTheme
+        : (savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'light');
+    document.documentElement.setAttribute('data-theme', initialTheme);
+}
+
+function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('git-dashboard-theme', next);
+}
+
 // ── Event Listeners ───────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', toggleTheme);
+    }
 
     // Sidebar collapse
     document.getElementById('sidebar-collapse-btn').addEventListener('click', () => {
